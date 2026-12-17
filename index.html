@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP Online Services | Latest Jobs & Results</title>
+<style>
+:root{--blue:#123b70;--orange:#f28c28;--bg:#f4f7fb;--ink:#172033}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--blue);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:27px}header p{margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#fff;padding:12px;position:sticky;top:0;box-shadow:0 2px 8px #0001}
+nav a{color:var(--blue);text-decoration:none;font-weight:bold;padding:7px}
+main{max-width:960px;margin:18px auto;padding:0 12px}
+.notice{background:#fff4e8;border-left:4px solid var(--orange);padding:12px;border-radius:8px;margin-bottom:15px}
+.search{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;margin:10px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 9px #0000000c}
+.card h2{margin:0 0 10px;color:var(--blue);font-size:19px}
+.item{border-top:1px solid #e5eaf1;padding:12px 0}
+.item strong{display:block;margin-bottom:5px}
+small{color:#526174}.btn{display:inline-block;background:var(--orange);color:white;border:0;border-radius:7px;padding:10px 13px;text-decoration:none;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
+.btn.secondary{background:var(--blue)}input,textarea,select{font:inherit}
+.admin{margin-top:20px}.admin input,.admin textarea,.admin select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0 10px}
+footer{text-align:center;padding:24px;color:#637083}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>OP Online Services</h1><p>राजस्थान एवं All India सरकारी भर्ती, Admit Card, Result और Answer Key</p></header>
+<nav>
+<a href="#latest">Latest Jobs</a><a href="#upcoming">Upcoming</a><a href="#admit">Admit Card</a><a href="#results">Results</a><a href="#answer">Answer Key</a><a href="#syllabus">Syllabus</a><a href="#admin">Admin</a>
+</nav>
+<main>
+<div class="notice"><b>महत्वपूर्ण सूचना:</b> आवेदन करने से पहले आधिकारिक notification और वेबसाइट पर दी गई जानकारी जरूर जाँचें। OP Online Services किसी सरकारी विभाग की आधिकारिक वेबसाइट नहीं है।</div>
+<input id="search" class="search" placeholder="भर्ती का नाम खोजें / Search jobs..." oninput="render()">
+<div class="grid">
+<section class="card" id="latest"><h2>Latest Jobs / नई भर्तियाँ</h2><div id="jobs"></div></section>
+<section class="card" id="upcoming"><h2>Upcoming Vacancies / आगामी भर्तियाँ</h2><div id="upcomingList"><small>अभी कोई जानकारी उपलब्ध नहीं है।</small></div></section>
+<section class="card" id="admit"><h2>Admit Card</h2><div id="admitList"><small>अभी कोई जानकारी उपलब्ध नहीं है।</small></div></section>
+<section class="card" id="results"><h2>Results / परिणाम</h2><div id="resultList"><small>अभी कोई जानकारी उपलब्ध नहीं है।</small></div></section>
+<section class="card" id="answer"><h2>Answer Key</h2><div id="answerList"><small>अभी कोई जानकारी उपलब्ध नहीं है।</small></div></section>
+<section class="card" id="syllabus"><h2>Syllabus</h2><div id="syllabusList"><small>अभी कोई जानकारी उपलब्ध नहीं है।</small></div></section>
+</div>
+<section class="card admin" id="admin">
+<h2>Admin Panel / भर्ती जोड़ें</h2>
+<p><small>यह शुरुआती static website है। यहाँ जोड़े गए records केवल इसी browser/device में save होंगे। यह सुरक्षित multi-user admin system नहीं है।</small></p>
+<label>भर्ती का नाम / Job title</label><input id="title" placeholder="जैसे Rajasthan Police Constable">
+<label>Category</label><select id="category"><option>Latest Jobs</option><option>Upcoming</option><option>Admit Card</option><option>Results</option><option>Answer Key</option><option>Syllabus</option></select>
+<label>आवेदन शुरू / Start date</label><input id="start" placeholder="DD-MM-YYYY">
+<label>अंतिम तिथि / Last date</label><input id="last" placeholder="DD-MM-YYYY">
+<label>योग्यता / Qualification</label><input id="qualification" placeholder="जैसे 12th Pass / Graduation">
+<label>Official notification / Apply link</label><input id="link" placeholder="https://...">
+<button class="btn" onclick="addJob()">Add Vacancy</button>
+<button class="btn secondary" onclick="exportData()">Backup JSON</button>
+<label>Restore backup</label><input type="file" accept="application/json" onchange="importData(event)">
+<div id="adminMsg"><small>अभी कोई भर्ती नहीं जोड़ी गई है।</small></div>
+</section>
+</main>
+<footer>© OP Online Services | जानकारी की पुष्टि आधिकारिक वेबसाइट से करें।</footer>
+<script>
+let records=[];try{records=JSON.parse(localStorage.getItem('op_jobs')||'[]')}catch(e){records=[]}
+function save(){localStorage.setItem('op_jobs',JSON.stringify(records))}
+function safeLink(u){try{let x=new URL(u);return ['http:','https:'].includes(x.protocol)?x.href:'#'}catch(e){return '#'}}
+function render(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const cats={'Latest Jobs':'jobs','Upcoming':'upcomingList','Admit Card':'admitList','Results':'resultList','Answer Key':'answerList','Syllabus':'syllabusList'};
+ Object.entries(cats).forEach(([cat,id])=>{
+  const list=records.filter(r=>r.category===cat && (r.title+' '+r.qualification).toLowerCase().includes(q));
+  document.getElementById(id).innerHTML=list.length?list.map(r=>`<div class="item"><strong>${esc(r.title)}</strong><small>योग्यता: ${esc(r.qualification||'जानकारी उपलब्ध नहीं')}<br>शुरू: ${esc(r.start||'-')} | अंतिम तिथि: ${esc(r.last||'-')}</small><br>${r.link?`<a class="btn" target="_blank" rel="noopener" href="${safeLink(r.link)}">Official Link</a>`:''}</div>`).join(''):'<small>अभी कोई जानकारी उपलब्ध नहीं है।</small>';
+ });
+ document.getElementById('adminMsg').innerHTML=records.length?records.map((r,i)=>`<div class="item">${esc(r.title)} <button class="btn" onclick="removeJob(${i})">Delete</button></div>`).join(''):'<small>अभी कोई भर्ती नहीं जोड़ी गई है।</small>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addJob(){
+ let title=document.getElementById('title').value.trim();if(!title){alert('भर्ती का नाम लिखें');return}
+ records.unshift({title,category:document.getElementById('category').value,start:document.getElementById('start').value,last:document.getElementById('last').value,qualification:document.getElementById('qualification').value,link:document.getElementById('link').value});
+ save();['title','start','last','qualification','link'].forEach(id=>document.getElementById(id).value='');render();alert('जानकारी इस browser में save हो गई।')
+}
+function removeJob(i){records.splice(i,1);save();render()}
+function exportData(){let b=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='op-online-services-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{records=JSON.parse(r.result);save();render();alert('Backup restore हो गया')}catch(x){alert('यह backup file सही नहीं है')}};r.readAsText(f)}
+render();
+</script>
+</body></html>
